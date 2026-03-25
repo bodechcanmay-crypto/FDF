@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tuyển Sinh Công An</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,sans-serif;}
+body{background:#f2f4f8; display:flex; flex-direction:column; min-height:100vh;}
+
+/* ===== THÊM: ẢNH NỀN CHUNG ===== */
+body::before{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:url('https://picsum.photos/1200/800') center/cover no-repeat;
+  opacity:0.2;
+  z-index:-1;
+}
+
+/* BANNER */
+.top-banner{display:flex; align-items:center; gap:15px; padding:20px; background:url('https://picsum.photos/800/400') center/cover; position:relative; color:white;}
+.top-banner::before{content:""; position:absolute; inset:0; background:rgba(0,0,0,0.5);}
+.top-banner *{position:relative; z-index:1;}
+.logo{width:70px; height:70px; border-radius:50%; border:3px solid white;}
+.text .small{font-size:14px; color:gold; white-space:nowrap;}
+.text .big{font-size:20px; font-weight:bold;}
+
+/* MENU */
+nav{display:flex; justify-content:space-around; background:rgba(0,47,108,0.95); backdrop-filter:blur(10px); padding:14px; position:sticky; top:0; z-index:1000;}
+nav a{color:white; text-decoration:none; font-weight:600;}
+
+/* PAGE */
+.page{display:none; animation:fade 0.3s ease;}
+.active{display:block;}
+@keyframes fade{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+/* CONTENT */
+.container{padding:12px; flex:1;}
+.card{background:white; padding:15px; margin-bottom:12px; border-radius:14px; box-shadow:0 6px 15px rgba(0,0,0,0.08);}
+.back{margin-bottom:10px; color:#007bff; font-weight:bold; cursor:pointer;}
+
+/* FOOTER */
+.footer{text-align:center; padding:15px; font-size:13px; color:#666; margin-top:auto;}
+
+/* DANH SÁCH TRƯỜNG */
+.school-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px;}
+.school-card{background:#fff; padding:10px; border-radius:10px; box-shadow:0 3px 10px rgba(0,0,0,0.1); cursor:pointer; transition:0.2s;}
+.school-card:hover{transform:translateY(-3px); box-shadow:0 6px 15px rgba(0,0,0,0.15);}
+
+/* CHI TIẾT TRƯỜNG POPUP */
+.school-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.4); display:none; z-index:9998;}
+.school-detail-popup{position:fixed; bottom:-100%; left:50%; transform:translateX(-50%); width:90%; max-width:400px; background:white; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.3); z-index:9999; padding:15px; transition:0.4s; opacity:0;}
+.school-detail-popup.show{bottom:100px; opacity:1;}
+
+/* CHAT */
+.chat-button{position:fixed; bottom:20px; right:20px; width:60px; height:60px; background:#0084ff; border-radius:50%; display:flex; justify-content:center; align-items:center; cursor:pointer; transition:0.3s; z-index:9999;}
+.chat-button i{color:white; font-size:26px;}
+.chat-button.ring{animation:ring 0.4s;}
+@keyframes ring{0%{transform:rotate(0deg);}25%{transform:rotate(15deg);}50%{transform:rotate(-15deg);}75%{transform:rotate(15deg);}100%{transform:rotate(0deg);}}
+.chat-modal{position:fixed; bottom:100px; right:20px; width:320px; max-height:400px; background:white; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.3); display:none; flex-direction:column; z-index:9999; overflow:hidden; animation:fade 0.3s ease;}
+.chat-modal.show{display:flex;}
+.chat-box{display:flex; flex-direction:column; height:100%;}
+.chat-header{background:#0084ff; color:white; font-weight:bold; padding:10px; display:flex; justify-content:space-between; align-items:center;}
+.chat-header .status{font-weight:normal; font-size:12px;}
+.chat-header button{background:transparent; border:none; color:white; font-size:18px; cursor:pointer;}
+.chat-body{flex:1; padding:0;}
+.chat-body iframe{width:100%; height:100%; border:none;}
+.chat-footer{background:#f1f1f1; padding:8px; text-align:right;}
+.chat-footer button{background:#0084ff; color:white; border:none; border-radius:6px; padding:5px 10px; cursor:pointer;}
+</style>
+</head>
+<body>
+
+<!-- BANNER -->
+<div class="top-banner">
+    <img class="logo" src="https://picsum.photos/100">
+    <div class="text">
+        <div class="small">Phòng tổ chức cán bộ - Công an tỉnh Thái Nguyên</div>
+        <div class="big">CỔNG THÔNG TIN TUYỂN SINH</div>
+    </div>
+</div>
+
+<!-- MENU -->
+<nav>
+    <a href="#" onclick="showPage('home')">TRANG CHỦ</a>
+    <a href="#" onclick="showPage('gioithieu')">GIỚI THIỆU</a>
+    <a href="#" onclick="showPage('info')">THÔNG TIN</a>
+    <a href="#" onclick="showPage('vanban')">VĂN BẢN, QUY ĐỊNH</a>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+    <div class="container">
+        <div class="card"><h3>📢 Thông báo</h3><p>Chào mừng đến với hệ thống tuyển sinh công an.</p></div>
+    </div>
+</div>
+
+<!-- GIỚI THIỆU -->
+<div id="gioithieu" class="page">
+  <div class="container">
+    <div class="back" onclick="showPage('home')">← Quay lại</div>
+    <div class="card">
+      <h3>🏛️ Giới thiệu Cổng thông tin tuyển sinh Công an</h3>
+      <p><br><br>
+        I. Chức năng - Nhiệm vụ<br><br>
+Phòng Tổ chức cán bộ - Công an tỉnh Thái Nguyên là đơn vị có chức năng tham mưu giúp Giám đốc Công an tỉnh về công tác Tổ chức cán bộ, trong đó có công tác Tuyển sinh Công an nhân dân.<br><br>
+
+Chúng tôi có trách nhiệm hướng dẫn, kiểm tra, giải đáp các thắc mắc về tiêu chuẩn, điều kiện, hồ sơ xét tuyển vào các trường Công an nhân dân (CAND) cho thí sinh trên địa bàn toàn tỉnh.<br><br>
+
+II. Website Tuyển sinh Công an tỉnh Thái Nguyên<br><br>
+Thực hiện mục tiêu số hóa, cải cách thủ tục hành chính và tạo điều kiện thuận lợi tối đa cho các thí sinh có nguyện vọng đứng trong hàng ngũ Công an nhân dân,<br> Trang Thông tin điện tử Tuyển sinh Công an tỉnh Thái Nguyên được triển khai vận hành thử nghiệm với các tính năng:<br><br>
+
+Cập nhật tin tức, quy định, thông báo mới nhất từ Bộ Công an và Công an tỉnh Thái Nguyên.<br><br>
+Cung cấp hệ thống Trợ lý ảo giúp trả lời thắc mắc liên quan đến công tác tuyển sinh CAND.<br><br>
+Cung cấp một số công cụ tính điểm xét tuyển tự động, chính xác.<br><br>
+Tích hợp các văn bản quy phạm pháp luật, biểu mẫu hồ sơ sơ tuyển để thí sinh có thể tham khảo và tải về.<br><br>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- INFO -->
+<div id="info" class="page">
+  <div class="container">
+    <div class="back" onclick="showPage('home')">← Quay lại</div>
+    <div class="card">
+      <h3>🎯 Thông tin tuyển sinh</h3>
+      <p><br><br><br><br>
+I. Thông tin tuyển sinh chung: Thông tin tuyển sinh chung thực hiện theo quy định tại Phụ lục III Thông tư số 06/2026/TT-BGDĐT ngày 15/02/2026 của Bộ Giáo dục và Đào tạo ban hành Quy chế tuyển sinh các ngành đào tạo trình độ đại học và ngành Giáo dục Mầm non trình độ cao đẳng.<br><br>
+
+II. Quy định về khu vực tuyển sinh, phân vùng tuyển sinh<br><br>
+
+1. Khu vực tuyển sinh<br>
+- Phía Bắc: Từ thành phố Huế trở ra<br>
+- Phía Nam: Từ thành phố Đà Nẵng trở vào<br><br>
+
+2. Phân vùng tuyển sinh đối với từng trình độ, loại hình đào tạo và lịch trình tuyển sinh<br>
+2.1. Tuyển sinh đại học chính quy tuyển mới<br>
+- Toàn quốc: Học viện Chính trị Công an nhân dân; Trường Đại học Phòng cháy chữa cháy; Học viện Kỹ thuật và Công nghệ An ninh; Học viện Quốc tế; ngành An ninh mạng và phòng chống tội phạm sử dụng công nghệ cao của Học viện An ninh nhân dân; ngành Công nghệ thông tin (hợp tác đào tạo Trường Đại học Công nghệ thông tin và truyền thông, Đại học Bách khoa Hà Nội) của Học viện An ninh nhân dân; ngành Y khoa của Học viện Kỹ thuật và Công nghệ An ninh gửi đào tạo (Học viện Quân y, Bộ Quốc phòng; Trường Đại học Y dược, Đại học Quốc gia Hà Nội); ngành Kỹ thuật điện tử, viễn thông của Học viện Kỹ thuật và Công nghệ An ninh gửi đào tạo tại Học viện Kỹ thuật mật mã.<br>
+- Phía Bắc: Học viện Cảnh sát nhân dân; nhóm ngành nghiệp vụ An ninh của Học viện An ninh nhân dân.<br>
+- Phía Nam: Trường Đại học An ninh nhân dân; Trường Đại học Cảnh sát nhân dân.<br><br>
+
+2.2. Tuyển sinh tuyển mới đại học đối với công dân có bằng tốt nghiệp trình độ đại học trở lên (VB2CA)<br>
+- Toàn quốc: Trường Đại học Phòng cháy chữa cháy; Học viện Kỹ thuật và Công nghệ An ninh; ngành An toàn thông tin của Học viện An ninh nhân dân.<br>
+- Phía Bắc: nhóm ngành nghiệp vụ An ninh của Học viện An ninh nhân dân; nhóm ngành nghiệp vụ Cảnh sát của Học viện Cảnh sát nhân dân.<br>
+- Phía Nam: nhóm ngành nghiệp vụ An ninh của Trường Đại học An ninh nhân dân; nhóm ngành nghiệp vụ Cảnh sát của Trường Đại học Cảnh sát nhân dân.<br><br>
+
+2.3. Tuyển sinh trung cấp chính quy tuyển mới<br>
+- Toàn quốc: Trường Cao đẳng An ninh nhân dân I.<br>
+- Phía Bắc: Trường Cao đẳng Cảnh sát nhân dân I.<br>
+- Phía Nam: Trường Cao đẳng Cảnh sát nhân dân II.<br><br>
+
+3. Đối với chiến sĩ nghĩa vụ Công an các đơn vị đóng quân trên địa bàn cả nước: Tuyển sinh đại học, trung cấp chính quy tuyển mới, VB2CA: căn cứ địa bàn đóng quân của chiến sĩ nghĩa vụ Công an thuộc khu vực phía Bắc hoặc phía Nam để xác định trường dự tuyển theo đúng phân vùng tuyển sinh tại điểm 2.1, 2.2 và 2.3.<br><br>
+
+4. Đối với học sinh Trường Văn hóa: Căn cứ địa phương tuyển học sinh vào Trường Văn hóa để xác định trường Công an nhân dân dự tuyển theo đúng phân vùng tuyển sinh tại điểm 2.1, 2.3.<br><br>
+
+III. Tuyển sinh đại học chính quy tuyển mới<br>
+1. Tổ chức Bài thi đánh giá của Bộ Công an<br>
+- Bài thi đánh giá của Bộ Công an gồm 04 (bốn) mã bài thi. Thí sinh chọn 01 trong 04 mã bài thi để đăng ký dự thi, cụ thể:<br>
+TT Mã bài thi  Phần Tự luận bắt buộc  Phần Trắc nghiệm  Trắc nghiệm bắt buộc Trắc nghiệm tự chọn:<br>
+1 CA1 Ngữ văn Toán học, Lịch sử, Ngôn ngữ Anh Vật lí<br>
+2 CA2 Ngữ văn Toán học, Lịch sử, Ngôn ngữ Anh Hóa học<br>
+3 CA3 Ngữ văn Toán học, Lịch sử, Ngôn ngữ Anh Sinh học<br>
+4 CA4 Ngữ văn Toán học, Lịch sử, Ngôn ngữ Anh Địa lí<br><br>
+
+- Thời gian làm bài thi: 180 phút.<br>
+- Ngày thi: 21/6/2026.<br>
+- Hình thức thi: Thi viết.<br>
+- Thí sinh khu vực phía Nam đăng ký dự tuyển các trường phía Bắc thi tại phía Nam.<br><br>
+
+2. Phương thức tuyển sinh <br><br>
+
+- Phương thức 1: Tuyển thẳng theo quy chế tuyển sinh hiện hành của Bộ Giáo dục và Đào tạo và quy định của Bộ Công an.<br>
+
+- Phương thức 2: Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế với kết quả Bài thi đánh giá của Bộ Công an .<br>
+
+- Phương thức 3: Xét tuyển kết hợp kết quả thi tốt nghiệp trung học phổ thông với kết quả bài thi đánh giá của Bộ Công an.<br>
+
+3. Chỉ tiêu tuyển sinh; ngành, nhóm ngành tuyển sinh; tổ hợp xét tuyển<br><br>
+
+- Chỉ tiêu tuyển sinh: 1.870 chỉ tiêu được xác định theo từng trường, từng vùng, từng ngành, từng đối tượng (nam, nữ), từng phương thức tuyển sinh ( Xem tại  Phụ lục 01).<br>
+
+- Ngành, nhóm ngành tuyển sinh:<br>
+
++ Nhóm ngành nghiệp vụ An ninh, nghiệp vụ Cảnh sát. Mã ngành: 7860100;<br>
+
++ Ngành An ninh mạng và phòng chống tội phạm sử dụng công nghệ cao. Mã ngành: 7860114;<br>
+
++ Ngành Y khoa gửi đào tạo tại Học viện Quân y. Mã ngành: 7720101;<br>
+
++ Ngành Y khoa gửi đào tạo tại Đại học Y dược. Mã ngành: 7720101A;<br>
+
++ Ngành Xây dựng Đảng và chính quyền nhà nước. Mã ngành: 7310202;<br>
+
++ Ngành Phòng cháy chữa cháy và cứu nạn, cứu hộ. Mã ngành: 7860113;<br>
+
++ Nhóm ngành Kỹ thuật - Hậu cần. Mã ngành: 7480200;<br>
+
++ Ngành Kỹ thuật điện tử, viễn thông gửi đào tạo tại Học viện Mật mã. Mã ngành: 7520207;<br>
+
++ Ngành Ngôn ngữ Anh. Mã ngành: 7220201;<br>
+
++ Ngành Ngôn ngữ Trung Quốc. Mã ngành: 7220204;<br>
+
++ Ngành Công nghệ thông tin. Mã ngành: 7480201.<br><br>
+
+- Tổ hợp xét tuyển: Tổ hợp thi tốt nghiệp trung học phổ thông (THPT), gồm: A00, A01, B00, B08, C00, C03, D01, D04, D07, D09, D10, X02, X03, X04, X26, X27, X28. Bài thi đánh giá của Bộ Công an, gồm: CA1, CA2, CA3, CA4 (Xem tại Phụ lục 02- tên môn thi theo các tổ hợp).<br><br> Trong đó:<br>
+
++ Nhóm ngành nghiệp vụ An ninh, Cảnh sát xét tuyển tổ hợp A00, A01, C03, D01, X02, X03, X04 và bài thi CA1, CA2, CA3, CA4;<br><br>
+
++ Ngành An ninh mạng và phòng chống tội phạm sử dụng công nghệ cao xét tuyển tổ hợp A00, A01, X26, X27, X28 và bài thi CA1, CA2;<br><br><br><br>
+
++ Ngành Xây dựng Đảng và chính quyền nhà nước xét tuyển tổ hợp A01, C00, C03, D01, X02, X03, X04 và bài thi CA1, CA4;<br><br><br>
+
++ Nhóm ngành Kỹ thuật - Hậu cần xét tuyển tổ hợp A00, A01, D01, X26, X27, X28 và bài thi CA1, CA2;<br><br>
++ Ngành Kỹ thuật điện tử, viễn thông xét tuyển tổ hợp A00, A01, D01, X26, X27 và bài thi CA1, CA2;<br><br>
+
++ Ngành Phòng cháy chữa cháy và cứu nạn, cứu hộ xét tuyển tổ hợp A00, A01, D01, D07 và bài thi CA1, CA2. Đối với tổ hợp D01, học bạ các năm học THPT có điểm tổng kết môn Vật lí hoặc Hóa học đạt từ 7,0 điểm trở lên;<br><br>
+
++ Ngành Ngôn ngữ Anh xét tuyển tổ hợp A01, D01, D04, D09, D10 và bài thi CA1, CA2, CA3, CA4;<br><br>
+
++ Ngành Ngôn ngữ Trung Quốc xét tuyển tổ hợp A01, D01, D04, D09, D10 và bài thi CA1, CA2, CA3, CA4;<br><br>
+
++ Ngành Y khoa gửi đào tạo tại Học viện Quân y xét tuyển tổ hợp A00, A01, B00, B08, D07 và bài thi CA1, CA2, CA3;<br><br>
+
++ Ngành Y khoa gửi đào tạo tại Trường Đại học Y dược xét tuyển tổ hợp B00, B08 và bài thi CA1, CA2, CA3;<br><br>
+
++ Ngành Công nghệ thông tin xét tuyển tổ hợp A00, A01, X26, X27, X28 và bài thi CA1, CA2.<br><br>
+
+4. Đối tượng, điều kiện dự tuyển<br><br>
+
+4.1. Đối tượng dự tuyển<br><br>
+
+- Chiến sĩ nghĩa vụ Công an tại ngũ.<br><br>
+
+- Công dân hoàn thành nghĩa vụ tham gia Công an nhân dân có quyết định xuất ngũ trong vòng 12 tháng tính đến tháng dự tuyển.<br><br>
+
+- Học sinh Trường Văn hóa.<br><br>
+
+- Công dân thường trú tại địa phương nơi đăng ký sơ tuyển.<br><br>
+
+4.2. Điều kiện dự tuyển chung<br><br>
+
+Người dự tuyển ngoài đảm bảo các điều kiện theo quy định của Bộ Giáo dục và Đào tạo, phải đáp ứng các điều kiện sau:<br><br>
+
+- Đủ tiêu chuẩn về chính trị, phẩm chất đạo đức theo quy định hiện hành của Bộ Công an tại Thông tư số 48/2023/TT-BCA ngày 10/10/2023 của Bộ trưởng Bộ Công an quy định tiêu chuẩn về chính trị của cán bộ chiến sĩ Công an nhân dân, Hướng dẫn số 19119/X01-P6 ngày 23/11/2023 của X01 và 19129/HD-TCCB ngày 23/11/2023 của X01.<br><br>
+
+- Chiến sĩ nghĩa vụ Công an có thời gian công tác từ 15 tháng trở lên tính đến tháng thi tuyển; phân loại cán bộ đạt mức “Hoàn thành nhiệm vụ” trở lên trong năm liền trước với năm dự tuyển.<br><br>
+
+- Công dân hoàn thành nghĩa vụ tham gia Công an nhân dân trong thời gian tại ngũ, hàng năm đều đạt mức “Hoàn thành nhiệm vụ” trở lên, trong đó có ít nhất 01 (một) năm đạt mức “Hoàn thành tốt nhiệm vụ”.<br><br>
+
+- Chiến sĩ nghĩa vụ Công an và công dân thuộc đối tượng chính sách ưu tiên 01 Nhóm UT1 tại Phụ lục II Thông tư số 06/2026/TT-BGDĐT ngày 15/02/2026 của Bộ Giáo dục và Đào tạo ban hành quy chế tuyển sinh các ngành đào tạo trình độ đại học và ngành Giáo dục Mầm non trình độ cao đẳng, trong những năm học THPT hoặc tương đương có kết quả học tập từ mức đạt trở lên (theo kết luận học bạ). <br><br>
+
+- Công dân hoàn thành nghĩa vụ tham gia Công an nhân dân, công dân thường trú tại địa phương nơi đăng ký sơ tuyển và học sinh Trường Văn hóa trong những năm học THPT hoặc tương đương có kết quả học tập từ mức khá trở lên (theo kết luận học bạ).<br><br>
+
+- Công dân hoàn thành nghĩa vụ tham gia Công an nhân dân, học sinh Trường Văn hóa và đối tượng là người dân tộc thiểu số từng môn thuộc tổ hợp xét tuyển vào trường Công an nhân dân trong những năm học THPT hoặc tương đương đạt từ 6,5 điểm trở lên.<br><br>
+
+- Công dân thường trú tại địa phương nơi đăng ký sơ tuyển từng môn thuộc tổ hợp xét tuyển vào trường Công an nhân dân trong những năm học THPT hoặc tương đương đạt từ 7,0 điểm trở lên.<br><br>
+
+- Học sinh Trường Văn hóa và công dân thường trú tại địa phương nơi đăng ký sơ tuyển trong những năm học THPT hoặc tương đương hạnh kiểm từ mức khá trở lên (theo kết luận học bạ), chưa kết hôn, chưa có con đẻ, con nuôi theo quy định của pháp luật.<br><br>
+
+- Tính đến năm dự tuyển, học sinh Trường Văn hóa và công dân thường trú tại địa phương nơi đăng ký sơ tuyển không quá 22 tuổi, trường hợp là người dân tộc thiểu số không quá 25 tuổi.<br><br>
+
+- Đủ sức khỏe tuyển sinh tuyển mới vào Công an nhân dân theo quy định tại Thông tư số 62/2023/TT-BCA ngày 14/11/2023 của Bộ trưởng Bộ Công an quy định về tiêu chuẩn sức khỏe đặc thù và khám sức khỏe đối với lực lượng Công an nhân dân, Thông tư số 131/2025/TT-BCA ngày 25/12/2025 của Bộ trưởng Bộ Công an sửa đổi, bổ sung một số điều của Thông tư số 62/2023/TT-BCA ngày 14/11/2023.<br><br>
+
+- Đối với thí sinh đăng ký dự tuyển ngành Y khoa, có kết quả học tập lớp 12 từ mức tốt (loại giỏi) trở lên (theo kết luận học bạ).<br>
+
+4.3. Điều kiện dự tuyển đối với thí sinh đăng ký dự tuyển theo từng phương thức<br>
+
+Ngoài đảm bảo các điều kiện dự tuyển chung tại điểm 4.2, thí sinh đăng ký dự tuyển theo từng phương thức phải đáp ứng các điều kiện sau:<br>
+
+4.3.1. Đối với thí sinh dự tuyển theo Phương thức 1<br>
+
+- Đối tượng: Thí sinh đạt giải thưởng theo quy định của Bộ Giáo dục và Đào tạo và thời gian đoạt giải không quá 03 (ba) năm tính đến thời điểm xét tuyển thẳng.<br>
+
+- Về giải đoạt được:<br>
+
++ Thí sinh được triệu tập tham dự kỳ thi chọn đội tuyển quốc gia dự thi Olympic quốc tế, khu vực theo quy định của Bộ Giáo dục và Đào tạo được xét tuyển thẳng một trong các trường Công an nhân dân theo nguyện vọng của thí sinh;<br>
+
++ Thí sinh đoạt giải nhất, nhì, ba trong kỳ thi chọn học sinh giỏi quốc gia, quốc tế bậc THPT do Bộ Giáo dục và Đào tạo tổ chức, cử tham gia môn Toán, Vật lí, Hóa học, Ngữ văn, Lịch sử, Tiếng Anh được xét tuyển thẳng vào một trong các trường Học viện An ninh nhân dân, Học viện Cảnh sát nhân dân, Trường Đại học An ninh nhân dân, Trường Đại học Cảnh sát nhân dân;<br>
+
++ Thí sinh đoạt giải nhất, nhì, ba trong kỳ thi chọn học sinh giỏi quốc gia, quốc tế bậc THPT do Bộ Giáo dục và Đào tạo tổ chức, cử tham gia môn Toán, Vật lí, Ngữ văn, Lịch sử, Địa lí, Tiếng Anh được xét tuyển thẳng vào Học viện Chính trị Công an nhân dân;<br>
+
++ Thí sinh đoạt giải nhất, nhì, ba trong kỳ thi chọn học sinh giỏi quốc gia bậc THPT do Bộ Giáo dục và Đào tạo tổ chức, cử tham gia môn Tiếng Anh được xét tuyển thẳng vào ngành Ngôn ngữ Anh của B06;<br>
+
++ Thí sinh đoạt giải nhất, nhì, ba trong kỳ thi chọn học sinh giỏi quốc gia bậc THPT do Bộ Giáo dục và Đào tạo tổ chức, cử tham gia môn Tiếng Trung Quốc được xét tuyển thẳng vào ngành Ngôn ngữ Trung Quốc của B06;<br>
+
++ Thí sinh đoạt giải nhất, nhì, ba trong kỳ thi chọn học sinh giỏi quốc gia, quốc tế bậc THPT do Bộ Giáo dục và Đào tạo tổ chức, cử tham gia môn Toán, Vật lí, Hóa học được xét tuyển thẳng vào Trường Đại học Phòng cháy, chữa cháy, Học viện Kỹ thuật và Công nghệ An ninh; ngành Kỹ thuật điện tử, viễn thông của Học viện Kỹ thuật và Công nghệ An ninh; ngành Y khoa của Học viện Kỹ thuật và Công nghệ An ninh ; ngành Công nghệ thông tin, ngành An ninh mạng và phòng chống tội phạm sử dụng công nghệ cao của Học viện An ninh nhân dân.<br>
+
+- Tốt nghiệp THPT đến thời điểm xác nhận nhập học.<br>
+
+4.3.2. Đối với thí sinh dự tuyển theo Phương thức 2<br>
+
+- Có chứng chỉ ngoại ngữ quốc tế không quá 02 (hai) năm kể từ ngày được cấp chứng chỉ đến ngày 01/5/2026, chứng chỉ do tổ chức được Bộ Giáo dục và Đào tạo cho phép cấp chứng chỉ của một trong các chứng chỉ sau: tiếng Anh: IELTS (Academic) đạt từ 5.5 trở lên, TOEFL iBT đạt từ 46 trở lên, TOEIC (LR&SW) đạt từ 600 và 242 trở lên, SAT đạt từ 1100 trở lên; tiếng Trung Quốc đạt từ HSK 4 trở lên; tiếng Tây Ban Nha đạt từ DELE B2 trở lên; tiếng Pháp đạt từ DALF/DELF B2 trở lên; tiếng Nga đạt từ TRKI (TORFL) B2 trở lên; tiếng Đức đạt từ Goethe-Zertifikat/TEL B2 trở lên; tiếng Nhật đạt từ JLPT N3 trở lên; tiếng Hàn Quốc đạt từ TOPIK 4 trở lên; tiếng Ý đạt từ CELI 3 trở lên; ngành Ngôn ngữ Anh của B06 chỉ tiếp nhận thí sinh có chứng chỉ Tiếng Anh, ngành Ngôn ngữ Trung Quốc của B06 chỉ tiếp nhận thí sinh có chứng chỉ Tiếng Trung Quốc. Không sử dụng chứng chỉ ngoại ngữ phiên bản Home Edition.<br><br>
+
+Đối với các thí sinh có dự định thi chứng chỉ ngoại ngữ quốc tế trong thời gian sơ tuyển vẫn cho đăng ký dự tuyển nhưng ngày thi chứng chỉ chính thức phải trước ngày 20/5/2026. Hoàn thành và nộp chứng chỉ ngoại ngữ tại các trường Công an nhân dân trước ngày 30/5/2026.<br><br>
+
+- Xếp loại học lực năm lớp 10, 11, 12 đạt loại khá trở lên. Trong đó, điểm trung bình chung môn ngoại ngữ các năm học THPT đạt từ 7,0 điểm trở lên.<br><br>
+
+Đối với thí sinh đang học lớp 12 vẫn cho đăng ký sơ tuyển, sau khi có điểm tổng kết năm lớp 12, căn cứ quy định để xác định thí sinh đạt điều kiện hay không.<br><br>
+
+- Tốt nghiệp THPT đến thời điểm xác nhận nhập học.<br><br>
+
+4.3.3. Đối với thí sinh dự tuyển theo Phương thức 3<br><br>
+
+- Đối với thí sinh học THPT có môn ngoại ngữ là ngôn ngữ khác ngoài Tiếng Anh (đăng ký các ngành sử dụng môn Tiếng Anh để xét tuyển) hoặc Tiếng Trung Quốc (đăng ký các ngành sử dụng môn Tiếng Trung Quốc để xét tuyển) nếu có nguyện vọng dự tuyển được sử dụng điểm của môn ngoại ngữ đó để sơ tuyển. <br><br>
+
+Đối với thí sinh đang học lớp 12 vẫn cho đăng ký sơ tuyển, sau khi có điểm tổng kết năm lớp 12, căn cứ quy định để xác định thí sinh đạt điều kiện hay không.<br><br>
+
+- Tốt nghiệp THPT đến thời điểm xác nhận nhập học.<br><br>
+
+IV. Tuyển sinh tuyển mới đại học đối với công dân có bằng tốt nghiệp trình độ đại học trở lên (VB2CA)<br><br>
+
+1. Tổ chức Bài thi đánh giá của Bộ Công an<br><br>
+
+- Thời gian làm bài thi: Tổng thời gian làm bài thi là 150 phút, gồm phần Tự luận và phần Trắc nghiệm.<br><br>
+
+- Ngày thi: 20/9/2026.<br><br>
+
+- Hình thức thi: Thi trên máy tính.<br><br>
+
+2. Chỉ tiêu tuyển sinh, phương thức tuyển sinh <br><br>
+
+2.1. Chỉ tiêu tuyển sinh: 530 chỉ tiêu được xác định theo từng trường, từng vùng, từng ngành, từng đối tượng (nam, nữ), từng phương thức tuyển sinh (Xem tại Phụ lục 03).<br><br>
+
+2.2. Phương thức tuyển sinh<br><br>
+
+- Phương thức 1: Xét tuyển thẳng.<br><br>
+
+- Phương thức 2: Thi tuyển.<br><br>
+
+3. Đối tượng, điều kiện dự tuyển<br><br>
+
+3.1. Đối tượng, điều kiện dự tuyển chung<br><br>
+
+3.1.1. Đối tượng: công dân Việt Nam.<br><br>
+
+3.1.2. Điều kiện dự tuyển chung (Phương thức 1 và Phương thức 2): người đăng ký dự tuyển ngoài đảm bảo các điều kiện theo quy định của pháp luật và của Bộ Giáo dục và Đào tạo, phải đáp ứng các điều kiện sau:
+
+- Trình độ đào tạo: <br><br>
+
++ Tốt nghiệp đại học hình thức chính quy, do cơ sở giáo dục đại học của Việt Nam hoặc nước ngoài cấp bằng, xếp hạng bằng từ loại khá trở lên (không tuyển sinh đối tượng trình độ liên thông đại học: liên thông giữa trình độ trung cấp, trình độ cao đẳng với trình độ đại học, đào tạo trình độ đại học đối với người đã có bằng tốt nghiệp trình độ đại học trở lên). Sinh viên năm cuối các trường đại học được đăng ký dự tuyển, đến ngày xét tuyển của các trường Công an nhân dân (20/8/2026) phải có bằng tốt nghiệp đại học. Đối với sinh viên chưa được cấp bằng tốt nghiệp đại học, được sử dụng giấy xác nhận tốt nghiệp (hoặc công nhận tốt nghiệp đại học) của trường đại học để thay cho bằng đại học, khi nộp hồ sơ dự tuyển, đến thời gian nhập học phải có bằng tốt nghiệp. 
+<br><br>
+Lưu ý: đối với văn bằng do cơ sở đào tạo nước ngoài cấp phải được Cục Quản lý chất lượng thuộc Bộ Giáo dục và Đào tạo công nhận; nếu văn bằng tốt nghiệp đại học đã được cấp không ghi rõ xếp loại (khá, giỏi, xuất sắc), thì xác định xếp loại bằng tốt nghiệp đại học theo điểm trung bình tích lũy các năm học đại học (Thông tư số 08/2021/TT-BGDĐT ngày 18/3/2021 của Bộ Giáo dục và Đào tạo về việc ban hành quy chế đào tạo trình độ đại học), như sau: theo thang điểm 4 (từ 3,6 đến 4,0: xuất sắc; từ 3,2 đến cận 3,6: giỏi; từ 2,5 đến cận 3,2: khá); Theo thang điểm 10 (từ 9,0 đến 10: xuất sắc; từ 8,0 đến cận 9,0: giỏi; từ 7,0 đến cận 8,0: khá).<br><br>
+
++ Thí sinh tốt nghiệp khối ngành kỹ thuật, khoa học tự nhiên, khoa học máy tính, công nghệ thông tin (Xem tại Phụ lục 04). Điều kiện: xếp hạng bằng tốt nghiệp từ loại trung bình trở lên, trong đó điểm trung bình các môn thi tốt nghiệp hoặc điểm trung bình các học phần chuyên môn đạt mức khá trở lên hoặc kết quả thực hiện khóa luận tốt nghiệp (hoặc đồ án tốt nghiệp hoặc báo cáo thực tập) xếp loại đạt trở lên.<br><br>
+
++ Chiến sĩ nghĩa vụ Công an tại ngũ có thời gian công tác từ 15 tháng trở lên tính đến tháng thi tuyển, có bằng tốt nghiệp đại học chính quy xếp hạng bằng từ loại trung bình trở lên.<br><br>
+
+- Độ tuổi: người dự tuyển có tuổi đời không quá 30 tuổi (được xác định theo giấy khai sinh, tính đến ngày dự thi, kể cả các trường hợp đăng ký xét tuyển thẳng).<br><br>
+
+- Tiêu chuẩn về chính trị, tiêu chuẩn về sức khỏe: áp dụng như đối với tuyển sinh (tuyển mới) học sinh phổ thông vào các trường Công an nhân dân.<br><br>
+
+- Lĩnh vực dự tuyển: <br><br>
+
++ Thí sinh đăng ký dự tuyển nhóm ngành nghiệp vụ An ninh, nghiệp vụ Cảnh sát tại Học viện An ninh nhân dân, Học viện Cảnh sát nhân dân, Trường Đại học An ninh nhân dân, Trường Đại học Cảnh sát nhân dân, không quy định về lĩnh vực đào tạo, ngành đào tạo của thí sinh;<br><br>
+
++ Thí sinh đăng ký dự tuyển ngành An toàn thông tin (7480202) tại Học viện An ninh nhân dân, thí sinh tốt nghiệp ngành, chuyên ngành thuộc mã lĩnh vực đào tạo: Máy tính và công nghệ thông tin (748);<br><br>
+
++ Thí sinh đăng ký dự tuyển ngành Phòng cháy chữa cháy và cứu nạn, cứu hộ tại Trường Đại học Phòng cháy, chữa cháy, thí sinh tốt nghiệp ngành, chuyên ngành thuộc mã lĩnh vực đào tạo: Pháp luật (738); Khoa học sự sống (742); Khoa học tự nhiên (744); Toán và thống kê (746); máy tính và công nghệ thông tin (748); Công nghệ kỹ thuật (751); Kỹ thuật (752); Kiến trúc và xây dựng (758); Sức khỏe (772); Môi trường và bảo vệ môi trường (785); Khoa học xã hội và hành vi (731); Báo chí và thông tin (732); Kinh doanh và quản lý (734);<br><br>
+
++ Thí sinh đăng ký dự tuyển đào tạo tại Học viện Kỹ thuật và Công nghệ An ninh, thí sinh tốt nghiệp ngành, chuyên ngành thuộc mã lĩnh vực đào tạo: Máy tính và công nghệ thông tin (748); Công nghệ kỹ thuật (751); Kỹ thuật (752); Pháp luật (738); Khoa học sự sống (742); Kinh doanh và quản lý (734); Kiến trúc và xây dựng (758); Sức khỏe về lĩnh vực y - dược (772); Dịch vụ xã hội (776).<br><br>
+
+Thí sinh dự tuyển Phương thức 1 được phép đăng ký dự tuyển Phương thức 2 phù hợp với lĩnh vực, ngành đào tạo.<br><br>
+
+3.2. Đối tượng, điều kiện dự tuyển theo Phương thức 1<br><br>
+
+Thí sinh đạt một trong các điều kiện dưới đây:<br><br>
+
+- Thí sinh là con Công an có bằng tốt nghiệp đại học loại xuất sắc.<br><br>
+
+- Thí sinh tốt nghiệp đại học loại giỏi, xuất sắc về một số ngành, chuyên ngành đào tạo về lĩnh vực: Khoa học kỹ thuật, công nghệ, trí tuệ nhân tạo (tốt nghiệp mã lĩnh vực 748, 751, 752).<br><br>
+
+- Thí sinh tốt nghiệp đại học loại xuất sắc, giỏi và có chứng chỉ ngoại ngữ quốc tế tương đương IELTS (Academic) đạt 6.5 trở lên (riêng con đẻ của cán bộ Công an IELTS (Academic) đạt 6.0 trở lên).<br><br>
+
+- Thí sinh tốt nghiệp đại học loại khá và có chứng chỉ ngoại ngữ quốc tế tương đương IELTS (Academic) đạt 7.0 trở lên (riêng con đẻ của cán bộ Công an IELTS (Academic) đạt 6.5 trở lên).<br><br>
+
+- Thí sinh tốt nghiệp đại học loại khá ngành/nhóm ngành Công nghệ thông tin (tốt nghiệp nhóm ngành mã 74802) và có chứng chỉ ngoại ngữ quốc tế tương đương IELTS (Academic) đạt 6.5 trở lên (riêng con đẻ của cán bộ Công an IELTS (Academic) đạt 6.0 trở lên).<br><br>
+
+* Chứng chỉ ngoại ngữ quốc tế có thời hạn không quá 02 (hai) năm kể từ ngày được cấp chứng chỉ đến ngày 01/8/2026. Thí sinh có dự định thi chứng chỉ ngoại ngữ quốc tế trong thời gian sơ tuyển thì vẫn cho đăng ký nhưng phải hoàn thành và nộp kết quả về Công an địa phương trước thời điểm nộp hồ sơ về các trường Công an nhân dân.<br><br>
+
+V. Tuyển sinh trung cấp chính quy tuyển mới<br><br>
+
+1. Chỉ tiêu, phương thức tuyển sinh<br><br>
+
+1.1. Chỉ tiêu tuyển sinh: 300 chỉ tiêu thực hiện theo hướng dẫn (Xem tại Phụ lục 05).<br><br>
+
+1.2. Phương thức tuyển sinh<br><br>
+
+- Phương thức 1: Xét tuyển thẳng.<br><br>
+
+- Phương thức 2: Xét tuyển.<br><br>
+
+2. Đối tượng, điều kiện dự tuyển chung<br><br>
+
+2.1. Đối tượng<br><br>
+
+- Chiến sĩ nghĩa vụ Công an.<br><br>
+
+- Công dân hoàn thành nghĩa vụ tham gia Công an nhân dân có quyết định xuất ngũ trong vòng 12 tháng tính đến tháng dự tuyển.<br><br>
+
+- Học sinh Trường Văn hóa.<br><br>
+
+- Thí sinh đã tham gia dự tuyển nhưng không trúng tuyển trình độ đại học Công an chính quy tuyển mới.<br><br>
+
+2.2. Điều kiện<br><br>
+
+- Chiến sĩ nghĩa vụ Công an, công dân hoàn thành nghĩa vụ tham gia Công an nhân dân có quyết định xuất ngũ trong vòng 12 tháng tính đến tháng dự tuyển, học sinh Trường Văn hóa đủ tiêu chuẩn về chính trị, phẩm chất đạo đức theo quy định hiện hành của Bộ Công an.<br><br>
+
+- Chiến sĩ nghĩa vụ Công an có thời gian công tác từ 15 tháng trở lên tính đến tháng thi tuyển; phân loại cán bộ đạt mức “Hoàn thành nhiệm vụ” trở lên trong năm liền trước với năm dự tuyển.<br><br>
+
+- Chiến sĩ nghĩa vụ Công an, công dân hoàn thành nghĩa vụ tham gia Công an nhân dân có quyết định xuất ngũ trong vòng 12 tháng tính đến tháng dự tuyển, học sinh Trường Văn hóa đủ sức khỏe tuyển vào Công an nhân dân theo quy định tại Thông tư số 62/2023/TT-BCA ngày 14/11/2023 của Bộ trưởng Bộ Công an quy định về tiêu chuẩn sức khỏe đặc thù và khám sức khỏe đối với lực lượng Công an nhân dân, Thông tư số 131/2025/TT-BCA ngày 25/12/2025 của Bộ trưởng Bộ Công an sửa đổi, bổ sung một số điều của Thông tư số 62/2023/TT-BCA ngày 14/11/2023 của Bộ trưởng Bộ Công an.<br><br>
+
+- Thí sinh đã tham gia dự tuyển nhưng không trúng tuyển trình độ đại học Công an chính quy tuyển mới; có hồ sơ tham gia và đảm bảo điều kiện tiêu chuẩn dự tuyển trình độ đại học theo quy định tại mục III nhưng không trúng tuyển trình độ đại học. Không tuyển sinh thí sinh vi phạm quy chế thi từ mức đình chỉ thi trở lên.<br><br>
+
+2.3. Đối tượng, điều kiện dự tuyển theo từng phương thức<br><br>
+
+2.3.1. Đối tượng, điều kiện dự tuyển, thứ tự ưu tiên theo Phương thức 1 (xét tuyển thẳng)<br><br>
+
+- Đối tượng và thứ tự ưu tiên xét tuyển:<br><br>
+
++ Thứ nhất, thí sinh là con đẻ của liệt sĩ Công an nhân dân;<br><br> 
+
++ Thứ hai, thí sinh là con đẻ của công dân được công nhận là liệt sĩ hy sinh trong trường hợp trực tiếp tham gia đấu tranh chống lại hoặc ngăn chặn các hành vi nguy hiểm cho xã hội thuộc các tội được quy định trong Bộ luật Hình sự, dũng cảm thực hiện công việc cấp bách, nguy hiểm phục vụ an ninh;<br><br>
+
++ Thứ ba, thí sinh là con đẻ của thương binh Công an nhân dân (tỉ lệ thương tật từ 81% trở lên); <br><br>
+
++ Thứ tư, thí sinh là con đẻ của Anh hùng lực lượng vũ trang trong Công an nhân dân; thí sinh là con đẻ của Anh hùng Lao động trong Công an nhân dân.<br><br>
+
+- Điều kiện dự tuyển:<br><br>
+
+- Có văn bản đề nghị của Công an các đơn vị, địa phương (kèm hồ sơ minh chứng), tờ khai và phiếu đăng ký dự tuyển trung cấp theo mẫu quy định của Bộ Công an gửi về X02 thẩm định.<br><br>
+
+- Tốt nghiệp THPT đến thời điểm xác nhận nhập học.<br><br>
+
+2.3.2. Đối tượng, điều kiện dự tuyển theo Phương thức 2 (xét tuyển) <br><br>
+
+- Tham dự tốt nghiệp THPT và tham dự Kỳ thi đánh giá của Bộ Công an năm 2026. Đối với chiến sĩ nghĩa vụ Công an tại ngũ, chiến sĩ nghĩa vụ Công an xuất ngũ, học sinh Trường Văn hóa không đủ điều kiện đăng ký dự tuyển đại học hoặc chỉ có nguyện vọng đăng ký xét tuyển trung cấp thì được phép nộp hồ sơ vào một trường Công an nhân dân theo đúng phân vùng tuyển sinh để dự thi Bài thi đánh giá của Bộ Công an năm 2026.<br><br>
+
+- Đảm bảo ngưỡng đầu vào trình độ trung cấp theo quy định và được X02 thông báo trước khi xét tuyển.<br><br>
+
+- Có hồ sơ đăng ký dự tuyển trung cấp do Công an đơn vị, địa phương gửi về X02.<br><br>
+
+- Tốt nghiệp THPT đến thời điểm xác nhận nhập học.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- HEALTH -->
+<div id="healthPage" class="page">
+  <div class="container">
+    <div class="back" onclick="showPage('home')">← Quay lại</div>
+    <div class="card">
+      <h3>💪 Tiêu chuẩn sức khỏe CAND</h3>
+      <p><b>Quy định mới nhất:</b> Theo Thông tư 62/2023/TT-BCA của Bộ Công an về tiêu chuẩn sức khỏe và khám sức khỏe đối với lực lượng Công an nhân dân.</p>
+      <p style="color:#888;font-size:13px;">18/01/2024</p>
+    </div>
+    <!-- Các thẻ card khác giữ nguyên -->
+  </div>
+</div>
+
+<!-- SCHOOLS -->
+<div id="schoolsPage" class="page">
+    <div class="container">
+        <div class="back" onclick="showPage('home')">← Quay lại</div>
+        <div id="schoolList" class="school-grid"></div>
+    </div>
+</div>
+
+<!-- TRƯỜNG CHI TIẾT POPUP -->
+<div class="school-overlay" id="schoolOverlay" onclick="closeSchoolPopup()"></div>
+<div id="schoolDetailPopup" class="school-detail-popup">
+    <div class="back" onclick="closeSchoolPopup()">← Quay lại</div>
+    <div id="schoolDetailContent"></div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">© 2026 Công an tỉnh Thái Nguyên</div>
+
+<!-- CHAT -->
+<div class="chat-button" id="chatBtn"><i class="fa-solid fa-comment-dots" id="chatIcon"></i></div>
+<div class="chat-modal" id="chatModal">
+    <div class="chat-box">
+        <div class="chat-header">
+            <span>🤖 Trợ lý AI</span>
+            <span class="status">🟢 Đang online</span>
+            <button onclick="closeChat()">✖</button>
+        </div>
+        <div class="chat-body">
+            <iframe src="https://tr-l-o-h-tr-tuy-n-sinh-cand-ph-ng-t-ch-c-c-n-b-c-778501606982.us-west1.run.app/"></iframe>
+        </div>
+        <div class="chat-footer">
+            <button onclick="closeChat()">⬅️ Quay lại</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* MENU */
+function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+}
+
+/* CHAT */
+const chatBtn=document.getElementById("chatBtn");
+const chatModal=document.getElementById("chatModal");
+const chatIcon=document.getElementById("chatIcon");
+chatBtn.onclick=function(){
+    chatBtn.classList.add("ring");
+    setTimeout(()=>{chatBtn.classList.remove("ring");},400);
+    chatModal.classList.toggle("show");
+    if(chatModal.classList.contains("show")){
+        chatIcon.classList.remove("fa-comment-dots");
+        chatIcon.classList.add("fa-xmark");
+    }else{
+        chatIcon.classList.remove("fa-xmark");
+        chatIcon.classList.add("fa-comment-dots");
+    }
+}
+function closeChat(){
+    chatModal.classList.remove("show");
+    chatIcon.classList.remove("fa-xmark");
+    chatIcon.classList.add("fa-comment-dots");
+}
+
+/* DANH SÁCH TRƯỜNG */
+const schools=[
+    {name:"Học viện An ninh Nhân dân",khoi:"A, A1, C",info:"Vị trí: Hà Nội<br>Đào tạo: Công an, An ninh, Kỹ thuật<br>Số lượng tuyển: 500<br>Liên hệ: 0243 845 6789"},
+    {name:"Học viện Cảnh sát Nhân dân",khoi:"A, A1, C",info:"Vị trí: Hà Nội<br>Đào tạo: Cảnh sát, Phòng cháy, An ninh<br>Số lượng tuyển: 400<br>Liên hệ: 0243 856 7890"},
+    {name:"Trường Cao đẳng CSND I",khoi:"A, C",info:"Vị trí: Hà Nội<br>Đào tạo: Cảnh sát, An ninh<br>Số lượng tuyển: 200<br>Liên hệ: 0243 867 8901"},
+    {name:"Trường Cao đẳng CSND II",khoi:"A, C",info:"Vị trí: TP.HCM<br>Đào tạo: Cảnh sát, An ninh<br>Số lượng tuyển: 180<br>Liên hệ: 0283 456 7891"},
+    {name:"Trường Trung cấp CSND",khoi:"A, C",info:"Vị trí: Hà Nội<br>Đào tạo: Cảnh sát, Phòng cháy<br>Số lượng tuyển: 150<br>Liên hệ: 0243 876 5432"},
+    {name:"Trường CAND TP.HCM",khoi:"A, C",info:"Vị trí: TP.HCM<br>Đào tạo: Cảnh sát, Phòng cháy<br>Số lượng tuyển: 150<br>Liên hệ: 0283 456 1234"},
+    {name:"Trường CAND Hà Nội",khoi:"A, C",info:"Vị trí: Hà Nội<br>Đào tạo: Cảnh sát, An ninh<br>Số lượng tuyển: 150<br>Liên hệ: 0243 456 7890"},
+    {name:"Trường CAND Đà Nẵng",khoi:"A, C",info:"Vị trí: Đà Nẵng<br>Đào tạo: Cảnh sát, An ninh<br>Số lượng tuyển: 120<br>Liên hệ: 0236 456 7890"},
+    {name:"Trường CAND Nghệ An",khoi:"A, C",info:"Vị trí: Nghệ An<br>Đào tạo: Cảnh sát, An ninh<br>Số lượng tuyển: 100<br>Liên hệ: 0238 456 7890"},
+    {name:"Trường CAND Cần Thơ",khoi:"A, C",info:"Vị trí: Cần Thơ<br>Đào tạo: Cảnh sát, An ninh<br>Số lượng tuyển: 100<br>Liên hệ: 0292 456 7890"},
+    {name:"Trường CAND Hải Phòng",khoi:"A, C",info:"Vị trí: Hải Phòng<br>Đào tạo: Cảnh sát, An ninh<br>Số lượng tuyển: 100<br>Liên hệ: 0225 456 7890"},
+];
+
+const schoolList=document.getElementById("schoolList");
+const schoolDetailPopup=document.getElementById("schoolDetailPopup");
+const schoolDetailContent=document.getElementById("schoolDetailContent");
+const schoolOverlay=document.getElementById("schoolOverlay");
+
+schools.forEach((s,i)=>{
+    const card=document.createElement("div");
+    card.className="school-card";
+    card.innerHTML=`<b>${s.name}</b><br>Khối: ${s.khoi}`;
+    card.onclick=()=>{showSchoolPopup(i);};
+    schoolList.appendChild(card);
+});
+
+function showSchoolPopup(i){
+    schoolDetailContent.innerHTML=`<h3>${schools[i].name}</h3><p>Khối tuyển: ${schools[i].khoi}</p><p>${schools[i].info}</p>`;
+    schoolDetailPopup.classList.add("show");
+    schoolOverlay.style.display="block";
+}
+function closeSchoolPopup(){
+    schoolDetailPopup.classList.remove("show");
+    schoolOverlay.style.display="none";
+}
+</script>
+
+</body>
+</html>
